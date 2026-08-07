@@ -2,10 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>أكاديمية الكمان الإلكترونية</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#6C2BD9">
+<meta name="theme-color" content="#0B0710">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أكاديمية الكمان">
+<meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,90 +20,35 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/vexflow/3.0.5/vexflow-min.js"></script>
 <style>
-*{box-sizing:border-box;}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html{scroll-behavior:smooth;}
 html,body{margin:0;padding:0;}
-body{background:#0B0710; overflow-x:hidden;}
+body{
+  background:#050308;
+  overflow-x:hidden;
+  min-height:100vh;
+  min-height:100dvh;
+  overscroll-behavior-y:none;
+}
 .app-view{display:none;}
 .app-view.active{display:block;}
 
-/* ===================== Mobile Preview Simulation ===================== */
-.sim-btn{
-  position:fixed; top:14px; z-index:99999;
-  left:14px;
-  font-family:'Tajawal', sans-serif;
-  font-size:13px; font-weight:700;
-  color:#F5F2F8;
-  background:rgba(20,16,28,0.92);
-  border:1px solid rgba(155,77,255,0.45);
-  border-radius:999px;
-  padding:9px 16px;
-  cursor:pointer;
-  box-shadow:0 6px 20px rgba(0,0,0,0.4);
-  backdrop-filter:blur(10px);
-  -webkit-backdrop-filter:blur(10px);
-  transition:transform .2s ease, background .2s ease, border-color .2s ease;
-  direction:rtl;
-}
-.sim-btn:hover{ transform:translateY(-1px); background:rgba(108,43,217,0.35); border-color:#9B4DFF; }
-.sim-btn:active{ transform:translateY(0); }
-#orientation-toggle-btn.sim-btn-secondary{ left:auto; right:14px; }
-
-body.mobile-preview-on #app-container{
-  max-width:390px;
-  width:390px;
-  height:844px;
-  margin:70px auto 40px auto;
-  border:12px solid #1c1c1e;
-  border-radius:46px;
-  box-shadow:0 30px 60px -12px rgba(0,0,0,0.65), 0 0 0 2px #000;
-  overflow-y:auto;
-  overflow-x:hidden;
-  position:relative;
-  transition:width .4s cubic-bezier(0.4,0,0.2,1), height .4s cubic-bezier(0.4,0,0.2,1);
-  background:#0B0710;
-  scrollbar-width:thin;
-}
-body.mobile-preview-on{
-  background:#050308;
+/* ===================== Mobile-Only App Shell ===================== *
+ * The app renders exclusively as a phone-width column — no toggle, no
+ * device-frame mockup, no landscape mode. On an actual phone this fills
+ * the full screen naturally (width:100% within a viewport already phone-
+ * sized); on a wider screen it simply stays capped to a comfortable
+ * one-hand phone width, centered, so the product is mobile-only by
+ * default rather than being a "preview" of one. */
+#app-container{
+  max-width:560px;
+  width:100%;
+  margin:0 auto;
   min-height:100vh;
-}
-/* notch */
-body.mobile-preview-on #app-container::before{
-  content:'';
-  position:sticky;
-  top:0;
-  display:block;
-  width:120px;
-  height:24px;
-  margin:6px auto -24px auto;
-  background:#1c1c1e;
-  border-radius:0 0 16px 16px;
-  z-index:9999;
-}
-/* status bar */
-body.mobile-preview-on #app-container::after{
-  content:'';
-  position:sticky;
-  top:0;
-  display:block;
-  height:0;
-  z-index:9998;
-}
-body.mobile-preview-on.landscape-mode #app-container{
-  width:844px;
-  height:390px;
-  border-radius:36px;
-}
-body.mobile-preview-on.landscape-mode #app-container::before{
-  width:24px; height:120px;
-  margin:auto 6px auto -24px;
-  float:left;
-  border-radius:0 16px 16px 0;
-}
-@media (max-width:900px){
-  body.mobile-preview-on #app-container{ transform:scale(0.82); transform-origin:top center; }
-  body.mobile-preview-on.landscape-mode #app-container{ transform:scale(0.6); }
+  min-height:100dvh;
+  background:#0B0710;
+  position:relative;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));
 }
 /* ===================== violin-academy-01-landing.html ===================== */
 #view-landing{
@@ -567,6 +517,128 @@ body.mobile-preview-on.landscape-mode #app-container::before{
 #view-studio [data-anim]{ opacity:0; transform:translateY(20px); }
 @media (max-width:760px){ #view-studio .app-nav{ display:none; } }
 
+/* =====================================================================
+   MOBILE-ONLY FORCE OVERRIDES
+   The app supports exactly one layout: a single-column, touch-first
+   phone layout. These rules apply unconditionally (not inside a media
+   query) so the experience is identical whether the browser window is
+   400px or 2000px wide — there is no separate "desktop" layout to fall
+   back to. Placed last in the stylesheet so source-order + !important
+   guarantee they win over the per-view desktop-oriented rules above.
+   ===================================================================== */
+#view-landing .nav-links,
+#view-landing .nav-cta .btn-outline,
+#view-dashboard .app-nav,
+#view-tools .app-nav,
+#view-profile .app-nav,
+#view-library .app-nav,
+#view-curriculum .app-nav,
+#view-studio .app-nav,
+#view-setup .app-nav,
+#view-dashboard .top-right .xp-wrap,
+#view-lesson .stepper{
+  display:none !important;
+}
+#view-landing .burger{ display:flex !important; }
+
+#view-landing .hero-grid{ grid-template-columns:1fr !important; }
+#view-landing .hero-canvas-wrap{ height:300px !important; order:-1 !important; }
+#view-landing .compare-wrap{ grid-template-columns:1fr !important; }
+#view-landing .maestro-wrap{ grid-template-columns:1fr !important; padding:26px !important; gap:26px !important; }
+#view-landing .maestro-avatar{ max-width:200px !important; margin:0 auto !important; }
+
+#view-dashboard .layout{ grid-template-columns:1fr !important; padding:18px 16px 16px !important; }
+#view-dashboard .continue-card{ flex-direction:column !important; align-items:flex-start !important; }
+
+#view-lesson .lesson-layout{ grid-template-columns:1fr !important; padding:14px 14px 16px !important; }
+#view-lesson .toolbar{ flex-direction:row !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; }
+#view-lesson .tool-item{ min-width:74px !important; }
+#view-lesson .maestro-float{ width:92% !important; right:4% !important; }
+
+#view-tools .tools-grid{ grid-template-columns:1fr !important; }
+#view-tools .container{ padding:20px 16px 24px !important; }
+
+#view-profile .badges-grid{ grid-template-columns:repeat(2,1fr) !important; }
+#view-profile .two-col{ grid-template-columns:1fr !important; }
+#view-profile .league-track span{ display:none !important; }
+#view-profile .container{ padding:20px 16px 24px !important; }
+
+#view-setup .card{ padding:26px 18px !important; }
+#view-setup .parts-grid{ grid-template-columns:repeat(2,1fr) !important; }
+
+#view-library .enc-grid{ grid-template-columns:1fr !important; }
+#view-library .track-grid{ grid-template-columns:1fr !important; }
+#view-library .container{ padding:18px 16px 24px !important; }
+
+#view-curriculum .lesson-list{ grid-template-columns:1fr !important; }
+
+/* every "topbar" / navbar row loses its wide horizontal breathing room */
+#view-dashboard .topbar,
+#view-tools nav,
+#view-profile nav,
+#view-library nav,
+#view-curriculum nav,
+#view-studio nav,
+#view-setup .topbar{
+  padding-left:16px !important;
+  padding-right:16px !important;
+}
+
+/* larger, thumb-friendly hit targets across the app */
+button, .btn, .qr-btn, .chip, .tab, a[class*="btn"]{
+  min-height:40px;
+}
+
+/* ===================== Bottom Navigation Bar ===================== */
+.bottom-nav{
+  position:fixed;
+  bottom:0; left:0; right:0;
+  z-index:9998;
+  max-width:560px;
+  margin:0 auto;
+  display:flex;
+  align-items:stretch;
+  justify-content:space-around;
+  background:rgba(14,10,20,0.92);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-top:1px solid rgba(255,255,255,0.08);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 28px rgba(0,0,0,0.35);
+}
+.bottom-nav.hidden{ display:none; }
+.bn-item{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:8px 2px;
+  border-radius:14px;
+  color:var(--ink-dim, #a89cc0);
+  text-decoration:none;
+  font-family:'Tajawal', sans-serif;
+  font-size:10.5px;
+  font-weight:700;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .2s ease, transform .15s ease;
+}
+.bn-item .bn-ic{ font-size:19px; line-height:1; transition:transform .2s ease; }
+.bn-item:active{ transform:scale(0.92); }
+.bn-item.active{ color:#F5F2F8; }
+.bn-item.active .bn-ic{ transform:translateY(-1px) scale(1.08); }
+.bn-item.active::after{
+  content:'';
+  width:4px; height:4px; border-radius:50%;
+  background:linear-gradient(135deg, var(--purple, #6C2BD9), var(--purple-bright, #9B4DFF));
+  box-shadow:0 0 8px rgba(155,77,255,0.8);
+  margin-top:1px;
+}
+
+#view-lesson .sheet-scroll,
+#view-studio .sheet-scroll{ -webkit-overflow-scrolling:touch; }
+
 </style>
 </head>
 <body>
@@ -676,11 +748,7 @@ body.mobile-preview-on.landscape-mode #app-container::before{
   </defs>
 </svg>
 
-<!-- ===================== Mobile Preview Toggle ===================== -->
-<button id="mobile-toggle-btn" class="sim-btn" title="معاينة الهاتف" aria-label="تبديل معاينة الهاتف">📱 معاينة الهاتف</button>
-<button id="orientation-toggle-btn" class="sim-btn sim-btn-secondary" title="تدوير الشاشة" aria-label="تدوير الشاشة" style="display:none;">🔄 تدوير</button>
-
-<div id="app-container" class="desktop-mode">
+<div id="app-container">
 <div id="view-landing" class="app-view active">
 <nav id="navbar" class="glass">
   <div class="logo"><span class="logo-mark">ك</span> أكاديمية الكمان</div>
@@ -1151,8 +1219,8 @@ body.mobile-preview-on.landscape-mode #app-container::before{
   <div class="maestro-body">
     <div class="msg">لاحظت النغمة حادة قليلاً في نفس الموضع كالأمس — أصبعك الثالث يميل يميناً أكثر من اللازم. لنكرر ببطء 3 مرات مع نظرة على المؤشر.</div>
     <div class="quick-replies">
-      <button class="qr-btn primary">إعادة المحاولة</button>
-      <button class="qr-btn outline">تخطٍّ</button>
+      <button class="qr-btn primary" id="maestro-retry-btn">إعادة المحاولة</button>
+      <button class="qr-btn outline" id="maestro-skip-btn">تخطٍّ</button>
     </div>
   </div>
 </div>
@@ -1654,6 +1722,15 @@ body.mobile-preview-on.landscape-mode #app-container::before{
   </div>
 </div>
 </div>
+
+<!-- ===================== Bottom Navigation Bar (mobile-only shell) ===================== -->
+<nav class="bottom-nav" id="bottom-nav" aria-label="التنقل الرئيسي">
+  <a href="#dashboard" class="bn-item" data-bn="dashboard"><span class="bn-ic">🏠</span><span>الرئيسية</span></a>
+  <a href="#curriculum" class="bn-item" data-bn="curriculum"><span class="bn-ic">📘</span><span>الدروس</span></a>
+  <a href="#tools" class="bn-item" data-bn="tools"><span class="bn-ic">🎚️</span><span>الأدوات</span></a>
+  <a href="#studio" class="bn-item" data-bn="studio"><span class="bn-ic">🧪</span><span>التحليل</span></a>
+  <a href="#profile" class="bn-item" data-bn="profile"><span class="bn-ic">👤</span><span>حسابي</span></a>
+</nav>
 </div><!-- /#app-container -->
 <script>
 /* ===================== violin-academy-01-landing.html ===================== */
@@ -2159,6 +2236,35 @@ renderStaff(currentNoteIndex);
 
   // default framing on load: full "hero" overview on the strings
   engine.goTo('strings', { instant:true });
+
+  // ---------------- Maestro quick replies: "إعادة المحاولة" / "تخطٍّ" ----------------
+  const retryBtn = document.getElementById('maestro-retry-btn');
+  const skipBtn = document.getElementById('maestro-skip-btn');
+  if(retryBtn){
+    retryBtn.addEventListener('click', ()=>{
+      // replay the currently active note slowly (half speed) so the learner can
+      // re-check finger placement against ماسترو نوار's feedback above.
+      const PC_SEMITONES = { c:0,'c#':1, d:2,'d#':3, e:4, f:5,'f#':6, g:7,'g#':8, a:9,'a#':10, b:11 };
+      const freq = (function(){
+        try{
+          const key = SCALE_NOTES[currentNoteIndex]; // e.g. "c#/5"
+          const [pc, oct] = key.split('/');
+          const midi = (parseInt(oct,10)+1)*12 + (PC_SEMITONES[pc] ?? 0);
+          return 440 * Math.pow(2,(midi-69)/12);
+        }catch(e){ return 440; }
+      })();
+      playTone(freq);
+      renderStaff(currentNoteIndex);
+      pushMaestro('لنعد المحاولة ببطء — استمعي للنغمة المرجعية ثم كرري الوضعية نفسها بتمهّل، مع مراقبة مؤشر الدقة أعلاه.');
+    });
+  }
+  if(skipBtn){
+    skipBtn.addEventListener('click', ()=>{
+      currentNoteIndex = (currentNoteIndex + 1) % SCALE_NOTES.length;
+      renderStaff(currentNoteIndex);
+      pushMaestro('تمام، تخطّينا هذه النقطة مؤقتاً — ننتقل للنغمة التالية: <b>' + NOTE_LABELS[currentNoteIndex] + '</b>. بإمكانك الرجوع لها لاحقاً من شريط التقدّم.');
+    });
+  }
 })();
 gsap.utils.toArray('[data-anim]').forEach((el,i)=>{
   gsap.to(el, { opacity:1, y:0, duration:0.7, delay:i*0.08, ease:'power3.out' });
@@ -3200,6 +3306,7 @@ if(window.gsap){
 </script>
 <script>
 const ROUTES = ['landing','diagnostic','dashboard','lesson','tools','profile','setup','library','curriculum','studio'];
+const BOTTOM_NAV_HIDDEN_ON = ['landing','diagnostic']; // pre-login / onboarding screens
 function go(route){
   route = (route || 'landing').replace(/^#/, '');
   const [name, sub] = route.split('/');
@@ -3216,6 +3323,14 @@ function go(route){
   if(sub === 'sheets' || sub === 'tracks' || sub === 'enc'){
     if(typeof window.libraryActivateTab === 'function') window.libraryActivateTab(sub);
   }
+  // keep the bottom tab bar in sync with the active screen
+  const bottomNav = document.getElementById('bottom-nav');
+  if(bottomNav){
+    bottomNav.classList.toggle('hidden', BOTTOM_NAV_HIDDEN_ON.includes(name));
+    bottomNav.querySelectorAll('.bn-item').forEach(item=>{
+      item.classList.toggle('active', item.dataset.bn === name);
+    });
+  }
 }
 window.go = go;
 window.addEventListener('hashchange', ()=>{
@@ -3223,31 +3338,6 @@ window.addEventListener('hashchange', ()=>{
   if(route) go(route);
 });
 go(location.hash.replace('#','') || 'landing');
-
-/* ---------------- Mobile Preview Toggle ---------------- */
-(function(){
-  const toggleBtn = document.getElementById('mobile-toggle-btn');
-  const orientBtn = document.getElementById('orientation-toggle-btn');
-  if(!toggleBtn) return;
-  toggleBtn.addEventListener('click', ()=>{
-    const on = document.body.classList.toggle('mobile-preview-on');
-    toggleBtn.innerHTML = on ? '💻 العودة لوضع الكمبيوتر' : '📱 معاينة الهاتف';
-    orientBtn.style.display = on ? 'inline-block' : 'none';
-    if(!on) document.body.classList.remove('landscape-mode');
-    requestAnimationFrame(()=>{
-      try{ window.dispatchEvent(new Event('resize')); }catch(e){}
-      try{ if(window.ScrollTrigger) ScrollTrigger.refresh(); }catch(e){}
-    });
-  });
-  orientBtn.addEventListener('click', ()=>{
-    const landscape = document.body.classList.toggle('landscape-mode');
-    orientBtn.innerHTML = landscape ? '🔄 عمودي' : '🔄 تدوير';
-    requestAnimationFrame(()=>{
-      try{ window.dispatchEvent(new Event('resize')); }catch(e){}
-      try{ if(window.ScrollTrigger) ScrollTrigger.refresh(); }catch(e){}
-    });
-  });
-})();
 
 /* ---------------- PWA: register service worker for offline mode ---------------- */
 if('serviceWorker' in navigator){

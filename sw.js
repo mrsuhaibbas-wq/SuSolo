@@ -1,9 +1,9 @@
 // Service worker for أكاديمية الكمان — enables offline access to the
 // core app shell (lessons, tuner, metronome) once it has been visited once.
-const CACHE_NAME = 'violin-academy-v1';
+const CACHE_NAME = 'violin-academy-v2';
 
 const CORE_ASSETS = [
-  './violin-academy.html',
+  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./violin-academy.html')))
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
